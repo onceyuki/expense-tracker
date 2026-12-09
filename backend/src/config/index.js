@@ -8,6 +8,6 @@ export const config = {
   jwtRefreshSecret: process.env.JWT_REFRESH_SECRET || 'dev-refresh-secret',
   accessTokenTtl: '15m',
   refreshTokenTtlMs: 7 * 24 * 60 * 60 * 1000,
-  clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  clientOrigin: process.env.CLIENT_ORIGIN || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
 };

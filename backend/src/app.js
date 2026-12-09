@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -20,6 +23,7 @@ import reportRoutes from './routes/reportRoutes.js';
 export function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(cors({ origin: config.clientOrigin, credentials: true }));
   app.use(express.json());
   app.use(cookieParser());
@@ -40,6 +44,18 @@ export function createApp() {
   app.use('/api', dashboardRoutes);
   app.use('/api/reports', reportRoutes);
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  app.all('/api/*', notFoundHandler);
+
+  // Serve the built Vue SPA when bundled into backend/public (e.g. single-container Render deploy)
+  const staticDir =
+    process.env.STATIC_DIR ||
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public');
+  if (fs.existsSync(path.join(staticDir, 'index.html'))) {
+    app.use(express.static(staticDir));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(staticDir, 'index.html'));
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
